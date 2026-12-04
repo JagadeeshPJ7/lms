@@ -16,4 +16,5 @@ export default function SuperAdmin(){
  <div className="grid" style={{marginTop:24}}><section className="card"><div className="tag">Organizations</div><h3>Platform tenants</h3><p>{active} active organizations · {orgs.length-active} inactive or suspended.</p>{orgs.length?<div className="stack">{orgs.slice(0,8).map(o=><div className="lesson" key={o.id}><b>{o.name}</b><span>{o.type} · {o.status}</span></div>)}</div>:<p>No organizations yet.</p>}</section>
  <section className="card"><div className="tag">Security</div><h3>Audit activity</h3>{audit.length?<div className="stack">{audit.map(a=><div className="lesson" key={a.id}><b>{a.action}</b><span>{a.entity_type} · {new Date(a.created_at).toLocaleString()}</span></div>)}</div>:<p>No audit activity recorded yet.</p>}</section></div>
  <div className="actions" style={{marginTop:24}}><Link className="btn primary" href="/admin">Identity & roles</Link><Link className="btn" href="/admin/courses">Course operations</Link></div>
- </div></main>
+ </div></main>;
+}
