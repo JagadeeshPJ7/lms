@@ -1,4 +1,5 @@
 "use client";
+import {Brand, platformName} from "../components/brand";
 import {useEffect,useState} from "react";import Link from "next/link";import {createClient} from "@supabase/supabase-js";
 const supabase=createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!,process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!);
 export default function SuperAdmin(){
@@ -10,8 +11,8 @@ export default function SuperAdmin(){
  if(loading)return <main className="app-shell"><div className="container"><div className="card" style={{marginTop:70}}>Loading Platform Center...</div></div></main>;
  if(!allowed)return <main className="container"><div className="card" style={{marginTop:70}}><h2>Super Admin access required</h2><p>This workspace is restricted to platform super administrators.</p></div></main>;
  const institutes=orgs.filter(o=>o.type==="institute").length,businesses=orgs.filter(o=>o.type==="business").length,active=orgs.filter(o=>o.status==="active").length;
- return <main className="app-shell"><div className="ambient"/><div className="container"><nav className="nav"><Link href="/dashboard" className="brand">Skill<span>Arc</span></Link><Link href="/admin" className="btn">Admin Center</Link></nav>
- <section className="page-head"><div className="eyebrow">Platform governance</div><h1>Super Admin Center.</h1><p>One view across INAVAP organizations, users and platform activity.</p></section>
+ return <main className="app-shell"><div className="ambient"/><div className="container"><nav className="nav"><Link href="/dashboard" className="brand"><Brand/></Link><Link href="/admin" className="btn">Admin Center</Link></nav>
+ <section className="page-head"><div className="eyebrow">Platform governance</div><h1>Super Admin Center.</h1><p>One view across {platformName} organizations, users and platform activity.</p></section>
  <div className="stat-grid"><div className="stat"><b>{orgs.length}</b><span>Organizations</span></div><div className="stat"><b>{institutes}</b><span>Institutes</span></div><div className="stat"><b>{businesses}</b><span>Businesses</span></div><div className="stat"><b>{users}</b><span>Total users</span></div></div>
  <div className="grid" style={{marginTop:24}}><section className="card"><div className="tag">Organizations</div><h3>Platform tenants</h3><p>{active} active organizations · {orgs.length-active} inactive or suspended.</p>{orgs.length?<div className="stack">{orgs.slice(0,8).map(o=><div className="lesson" key={o.id}><b>{o.name}</b><span>{o.type} · {o.status}</span></div>)}</div>:<p>No organizations yet.</p>}</section>
  <section className="card"><div className="tag">Security</div><h3>Audit activity</h3>{audit.length?<div className="stack">{audit.map(a=><div className="lesson" key={a.id}><b>{a.action}</b><span>{a.entity_type} · {new Date(a.created_at).toLocaleString()}</span></div>)}</div>:<p>No audit activity recorded yet.</p>}</section></div>
