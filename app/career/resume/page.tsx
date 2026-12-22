@@ -1,10 +1,9 @@
 "use client";
+import {supabase as db} from "../../lib/supabase";
 import {useEffect,useState} from "react";
 import Link from "next/link";
-import {createClient} from "@supabase/supabase-js";
 import {Brand} from "../../components/brand";
 import {Resume,type ResumeData} from "../../components/resume";
-const db=createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!,process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!);
 
 export default function ResumePage() {
   const [uid,setUid]=useState("");

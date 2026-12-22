@@ -1,9 +1,8 @@
 "use client";
+import {supabase as db} from "../lib/supabase";
 import {Brand} from "../components/brand";
 import {useEffect,useState} from "react";
 import Link from "next/link";
-import {createClient} from "@supabase/supabase-js";
-const db=createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!,process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!);
 type Job={id:string;title:string;description:string;location:string;employment_type:string;skills:string[];expires_at:string|null};
 type Application={job_id:string;status:string};
 export default function Career(){const [jobs,setJobs]=useState<Job[]>([]),[apps,setApps]=useState<Application[]>([]),[uid,setUid]=useState(""),[skills,setSkills]=useState(""),[savedSkills,setSavedSkills]=useState(""),[saving,setSaving]=useState(false),[notice,setNotice]=useState(""),[search,setSearch]=useState(""),[error,setError]=useState(""),[loading,setLoading]=useState(true),[busy,setBusy]=useState("");

@@ -36,3 +36,30 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 
 .sample-role {flex-direction:column;gap:8px}
 .sample-role small {font-weight:400;color:#b1bfd5;overflow-wrap:anywhere}
+
+/* Shared workspace pieces (several pages used these class names without styles) */
+.app-shell {min-height:100vh}
+.ambient {display:none}
+.tag {display:inline-block;font-size:12px;font-weight:700;letter-spacing:.04em;padding:4px 10px;border-radius:999px;background:#74e5e21a;color:#9ef0ed;border:1px solid #74e5e240;margin-bottom:10px}
+.link-card {display:block}
+.link-card:hover h3,.link-card:focus-visible h3 {color:#74e5e2}
+.lesson-list {display:grid;gap:4px;margin-top:12px}
+.lesson-row {display:flex;justify-content:space-between;gap:16px;align-items:flex-start}
+.lesson-row p {white-space:pre-line}
+.btn.done {border-color:#74e5e2;color:#74e5e2}
+.academic-grid {padding:16px 0 32px}
+.grid .grid {padding:0}
+.muted {color:#b1bfd5}
+.inline-form {display:grid;gap:2px;margin-top:12px}
+.inline-form label {margin-top:12px}
+.inline-form .actions {margin-top:16px}
+.split {display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
+.section-title {display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.section-title h2,.section-title h3 {margin:0}
+.page-head .actions {margin-top:18px}
+.sr-only {position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.text-link {color:#74e5e2;text-decoration:underline;text-underline-offset:3px}
+.form-card .text-link {background:none;border:0;padding:0;font:inherit;cursor:pointer}
+@media(max-width:760px){.split{grid-template-columns:1fr}.lesson-row{flex-direction:column}}
+button {font:inherit}
+.inavap-home {color-scheme:dark}
