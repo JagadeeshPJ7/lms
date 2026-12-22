@@ -1,8 +1,7 @@
 "use client";
+import {supabase} from "../lib/supabase";
 import {Brand, platformName} from "../components/brand";
-import {useEffect,useState} from "react";import Link from "next/link";import {createClient} from "@supabase/supabase-js";
-const supabase=createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!,process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!);
-export default function Certificates(){const[certs,setCerts]=useState<any[]>([]),[loading,setLoading]=useState(true),[message,setMessage]=useState("");
+import {useEffect,useState} from "react";import Link from "next/link";export default function Certificates(){const[certs,setCerts]=useState<any[]>([]),[loading,setLoading]=useState(true),[message,setMessage]=useState("");
 async function load(){const{data:{user}}=await supabase.auth.getUser();if(!user){location.href="/login";return;}const{data,error}=await supabase.from("certificates").select("id,certificate_number,issued_at,course_id,courses(title,category,level)").eq("student_id",user.id).order("issued_at",{ascending:false});if(error)setMessage(error.message);setCerts(data??[]);setLoading(false)}
 useEffect(()=>{load()},[]);
 if(loading)return <main className="app-shell"><div className="container"><div className="card" style={{marginTop:70}}>Loading certificates...</div></div></main>;

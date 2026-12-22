@@ -1,9 +1,8 @@
 "use client";
+import {supabase} from "../lib/supabase";
 import {FamilyLinks} from "./family-links";
 import {Brand} from "../components/brand";
-import {useEffect,useState} from "react";import Link from "next/link";import {createClient} from "@supabase/supabase-js";
-const supabase=createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!,process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!);
-export default function Institute(){
+import {useEffect,useState} from "react";import Link from "next/link";export default function Institute(){
  const[profile,setProfile]=useState<any>(null);const[students,setStudents]=useState(0);const[instructors,setInstructors]=useState(0);const[parents,setParents]=useState(0);const[courses,setCourses]=useState(0);const[loading,setLoading]=useState(true);
  useEffect(()=>{(async()=>{const{data:{user}}=await supabase.auth.getUser();if(!user){location.href="/login";return;}const{data:p}=await supabase.from("profiles").select("id,full_name,role,organization_id").eq("id",user.id).single();setProfile(p);
   if(p?.organization_id){const org=p.organization_id;const[r1,r2,r3,r4]=await Promise.all([supabase.from("profiles").select("id",{count:"exact",head:true}).eq("organization_id",org).eq("role","student"),supabase.from("profiles").select("id",{count:"exact",head:true}).eq("organization_id",org).eq("role","instructor"),supabase.from("profiles").select("id",{count:"exact",head:true}).eq("organization_id",org).eq("role","parent"),supabase.from("courses").select("id",{count:"exact",head:true}).eq("organization_id",org)]);setStudents(r1.count??0);setInstructors(r2.count??0);setParents(r3.count??0);setCourses(r4.count??0)}setLoading(false)})()},[]);

@@ -1,8 +1,7 @@
 "use client";
+import {supabase as db} from "../lib/supabase";
 import {FormEvent,useEffect,useState} from "react";
-import {createClient} from "@supabase/supabase-js";
 
-const db=createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!,process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!);
 type Person={id:string;full_name:string|null;email:string|null;role:string};
 type FamilyLink={parent_id:string;student_id:string;relationship:string|null};
 

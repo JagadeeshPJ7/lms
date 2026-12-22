@@ -1,10 +1,9 @@
 "use client";
+import {supabase as db} from "../../lib/supabase";
 import {useEffect,useState} from "react";
 import Link from "next/link";
-import {createClient} from "@supabase/supabase-js";
 import {Brand} from "../../components/brand";
 
-const db = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!);
 type Course = {id:string; title:string};
 type Student = {id:string; full_name:string|null; email:string|null};
 

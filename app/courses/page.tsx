@@ -1,9 +1,8 @@
 "use client";
+import {supabase} from "../lib/supabase";
 import {Brand, platformName} from "../components/brand";
 import {useEffect,useState} from "react";
 import Link from "next/link";
-import {createClient} from "@supabase/supabase-js";
-const supabase=createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!,process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!);
 type Course={id:string;title:string;description:string|null;category:string|null;level:string};
 export default function CoursesPage(){const[courses,setCourses]=useState<Course[]>([]);const[loading,setLoading]=useState(true);
 useEffect(()=>{(async()=>{const{data:{user}}=await supabase.auth.getUser();if(!user){location.href="/login";return;}const{data}=await supabase.from("courses").select("id,title,description,category,level").order("created_at",{ascending:false});setCourses(data??[]);setLoading(false)})()},[]);
