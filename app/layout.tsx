@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { platformName } from "./components/brand";
 import "./globals.css";
+import { WorkspaceRouter } from "./components/workspace-frame";
 
 export const metadata: Metadata = {
   title: `${platformName} | Learning workspace`,
@@ -13,7 +14,7 @@ export const viewport: Viewport = { themeColor: "#f7f5f0" };
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
-      <body className="inavap-home">{children}</body>
+      <body className="inavap-home"><WorkspaceRouter>{children}</WorkspaceRouter></body>
     </html>
   );
 }
