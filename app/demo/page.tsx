@@ -68,7 +68,7 @@ function Entry({ label, action, onSave, numeric = false }: {
   }
   return <form onSubmit={submit}><label>{label}<input name="entry" required maxLength={1200}
     type={numeric ? "number" : "text"} min={numeric ? 0 : undefined} max={numeric ? 100 : undefined}/></label>
-    <button className="btn" type="submit">{action}</button></form>;
+    <button className="btn primary" type="submit">{action}</button></form>;
 }
 
 export default function Demo() {
@@ -111,7 +111,7 @@ export default function Demo() {
       {role==="Super administrator" && <DemoPlatform/>}
       {admin && <section id="sample-course-allocation" className="card"><h2>Course allocation</h2><p>Project Foundations · Instructor Sam Patel · Student Alex Kim</p>
         <p>{sample.enrolled ? "Alex is enrolled." : "Alex has no enrollment."}</p>
-        <button className="btn" onClick={() => change({ ...sample, enrolled: !sample.enrolled }, "Course allocation updated.")}>
+        <button className={sample.enrolled?"btn":"btn primary"} onClick={() => change({ ...sample, enrolled: !sample.enrolled }, "Course allocation updated.")}>
           {sample.enrolled ? "Remove sample enrollment" : "Assign course to Alex"}</button></section>}
       {role === "Instructor" && <>
         <section id="sample-teaching" className="card"><h2>Project Foundations</h2><Entry label="New assignment title" action="Publish assignment"
@@ -128,19 +128,19 @@ export default function Demo() {
         <p>Certificate: {sample.certificate ? "Issued for Project Foundations" : "Pending"}</p></section>}
       {role === "Student" && sample.enrolled && <>
         <section id="sample-learning" className="card"><h2>Project Foundations</h2><h3>Lesson 1 · Define a project</h3><p>A project brief names the intended outcome, owner and deadline.</p>
-          <button className="btn" disabled={sample.lesson} onClick={() => change({ ...sample, lesson: true }, "Lesson completed.")}>{sample.lesson ? "Lesson complete" : "Complete lesson"}</button>
+          <button className={"btn "+(sample.lesson?"done":"primary")} disabled={sample.lesson} onClick={() => change({ ...sample, lesson: true }, "Lesson completed.")}>{sample.lesson ? "Lesson complete" : "Complete lesson"}</button>
           <h3>Knowledge check</h3><p>Which item belongs in a project brief?</p>
           {["Intended outcome", "Office lunch menu"].map((v, i) => <button className="btn" key={v} disabled={sample.quiz} onClick={() => i === 0 ?
             change({ ...sample, quiz: true }, "Quiz passed.") : setNotice("Review the lesson and try again.")}>{v}</button>)}
           <p>{sample.quiz ? "Quiz passed" : "Quiz pending"}</p>
-          {sample.lesson && sample.quiz && <button className="btn" disabled={sample.certificate} onClick={() => change({ ...sample, certificate: true }, "Certificate issued to Alex Kim.")}>{sample.certificate ? "Certificate issued" : "Claim certificate"}</button>}</section>
+          {sample.lesson && sample.quiz && <button className={"btn "+(sample.certificate?"done":"secondary")} disabled={sample.certificate} onClick={() => change({ ...sample, certificate: true }, "Certificate issued to Alex Kim.")}>{sample.certificate ? "Certificate issued" : "Claim certificate"}</button>}</section>
         {sample.assignments.map(a => <section className="card" key={a.id}><h2>{a.title}</h2>
           <p>{a.answer ? "Submitted: " + a.answer : "Awaiting submission"}</p><p>Grade: {a.grade ?? "Pending"}</p>
           {a.grade === null && <Entry label="Your answer" action="Submit assignment" onSave={answer => assignment(a.id, { answer }, "Assignment submitted.")}/>}</section>)}</>}
       {(role === "Business" || role === "Student") && <section id="sample-careers" className="card"><h2>{role === "Business" ? "Recruitment" : "Job opportunities"}</h2>
         {role === "Business" && <Entry label="Job title" action="Post job" onSave={title => change({ ...sample, jobs: [...sample.jobs, { id: crypto.randomUUID(), title, applied: false, status: "Submitted" }] }, "Job published.")}/>}
         {sample.jobs.map(j => <article key={j.id}><h3>{j.title}</h3>
-          {role === "Student" ? <button className="btn" disabled={j.applied} onClick={() => job(j.id, { applied: true }, "Application submitted.")}>{j.applied ? j.status : "Apply for job"}</button> :
+          {role === "Student" ? <button className={"btn "+(j.applied?"done":"primary")} disabled={j.applied} onClick={() => job(j.id, { applied: true }, "Application submitted.")}>{j.applied ? j.status : "Apply for job"}</button> :
             j.applied ? <label>Alex Kim’s application<select value={j.status} onChange={e => job(j.id, { status: e.target.value }, "Application status updated.")}>{["Submitted","Shortlisted","Hired","Declined"].map(s => <option key={s}>{s}</option>)}</select></label> : <p>No applicants yet.</p>}</article>)}</section>}
       {role === "Student" && <details id="sample-resume"><summary>Build a sample resume</summary><Resume initial={{name:"Alex Kim",email:"alex@example.invalid",headline:"Project assistant",bio:"",education:"",experience:"",skills:"Project planning"}}/></details>}
       </div>}
