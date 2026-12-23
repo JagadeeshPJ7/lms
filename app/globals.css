@@ -1,35 +1,35 @@
-/* INAVAP brand palette — shared workspace, with a rich landing-page variant. */
+/* INAVAP premium palette — deep navy, champagne, warm ivory and restrained sage. */
 :root {
   color-scheme: light;
-  --bg: #f5f4fc;
-  --ink: #211d3b;
-  --muted: #59536f;
-  --primary: #5340c4;
-  --primary-hover: #4230a7;
+  --bg: #f7f5f0;
+  --ink: #243341;
+  --muted: #56616b;
+  --primary: #243b4d;
+  --primary-hover: #152b3c;
   --on-primary: #ffffff;
-  --accent: #5340c4;
+  --accent: #805b2b;
   --surface: #ffffff;
-  --surface-soft: #eeebfd;
-  --border: #dfdcef;
+  --surface-soft: #f1eee7;
+  --border: #ded9cf;
   --input-bg: #ffffff;
-  --input-border: #8b82ab;
+  --input-border: #89877e;
   --danger: #a91b32;
   --danger-bg: #fff0f3;
   --notice-bg: #e4f7ef;
   --notice-ink: #12614c;
-  --tag-bg: #eeebff;
-  --tag-ink: #4d36b1;
-  --tag-border: #d9d0ff;
+  --tag-bg: #f2ebdf;
+  --tag-ink: #755126;
+  --tag-border: #d9c9ae;
   --success: #146b53;
-  --glow: #e2d9ff;
-  --preview-top: #f0ebff;
+  --glow: #e9e2d4;
+  --preview-top: #f1ece3;
   --preview-bottom: #ffffff;
-  --preview-shadow: #39306c18;
-  --orbit-glow: #a896ff44;
-  --orbit-ring: #a896ff25;
-  --orbit-ring-outer: #a896ff14;
-  --focus: #7354e7;
-  --shadow: 0 8px 28px rgba(55, 42, 110, .07);
+  --preview-shadow: #1c2d3b18;
+  --orbit-glow: #d7b77e44;
+  --orbit-ring: #d7b77e25;
+  --orbit-ring-outer: #d7b77e14;
+  --focus: #8a6330;
+  --shadow: 0 8px 28px rgba(28, 45, 59, .07);
 }
 *{box-sizing:border-box}html,body{margin:0;padding:0}body{font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:var(--ink)}a{color:inherit;text-decoration:none}.container{width:min(1120px,calc(100% - 40px));margin:0 auto}.nav{height:72px;display:flex;align-items:center;justify-content:space-between}.brand{font-weight:800;font-size:22px}.brand span{color:var(--primary)}.hero{padding:72px 0 48px}.eyebrow{color:var(--primary);font-weight:700;text-transform:uppercase;letter-spacing:.08em;font-size:13px}h1{font-size:clamp(42px,7vw,72px);line-height:1.02;margin:14px 0 20px;max-width:850px}.hero p{font-size:19px;line-height:1.65;max-width:700px;color:var(--muted)}.actions{display:flex;gap:12px;margin-top:28px;flex-wrap:wrap}.btn{display:inline-flex;align-items:center;justify-content:center;padding:13px 18px;border-radius:10px;font-weight:700;border:1px solid var(--border);background:var(--surface);cursor:pointer}.btn.primary{background:var(--primary);color:var(--on-primary);border-color:var(--primary)}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;padding:35px 0 80px}.card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:24px;box-shadow:0 5px 20px rgba(30,50,80,.05)}.card h3{margin:0 0 10px}.card p{color:var(--muted);line-height:1.55;margin:0}.form-card{max-width:440px;margin:70px auto;background:var(--surface);padding:32px;border-radius:16px;border:1px solid var(--border)}label{display:block;margin:16px 0 7px;font-weight:700;font-size:14px}input{width:100%;padding:12px;border:1px solid var(--input-border);border-radius:9px;font-size:16px}.full{width:100%;margin-top:22px}.error{color:var(--danger);background:var(--danger-bg);padding:10px;border-radius:8px;margin-top:14px}@media(max-width:760px){.grid{grid-template-columns:1fr}.hero{padding-top:45px}}
 /* INAVAP visual system */
@@ -98,14 +98,14 @@ button {font:inherit}
 .inavap-home {color-scheme:light}
 
 /* Shared workspace: color cues are paired with text and visible focus states. */
-body.inavap-home {background:radial-gradient(ellipse at 92% 0%, #ece6ff 0, transparent 45%), var(--bg)}
+body.inavap-home {background:radial-gradient(ellipse at 92% 0%, #eae5da 0, transparent 45%), var(--bg)}
 body.inavap-home > main.inavap-home {background:transparent}
 .inavap-home .nav {border-bottom-color:var(--border)}
 .inavap-home .brand {color:var(--ink)}
 .inavap-home .brand span {color:var(--accent)}
-.inavap-home .btn {border-color:var(--border);color:var(--ink);box-shadow:0 2px 5px #27204d08}
+.inavap-home .btn {border-color:var(--border);color:var(--ink);box-shadow:0 2px 5px #24334108}
 .inavap-home .btn:not(:disabled):not(.primary):hover {border-color:var(--accent);background:var(--surface-soft)}
-.inavap-home .btn.primary {box-shadow:0 5px 14px #5140c426}
+.inavap-home .btn.primary {box-shadow:0 5px 14px #243b4d26}
 .inavap-home .btn.primary:not(:disabled):hover {background:var(--primary-hover);border-color:var(--primary-hover)}
 .inavap-home .card,.inavap-home .form-card {box-shadow:var(--shadow);border-color:var(--border)}
 .inavap-home .form-card {border-top:4px solid var(--primary)}
@@ -114,8 +114,8 @@ body.inavap-home > main.inavap-home {background:transparent}
 .inavap-home .card.btn {text-align:left}
 .inavap-home .card :is(h2,h3),.stat b {color:var(--ink)}
 .inavap-home .academic-grid > .card {border-top:3px solid var(--primary)}
-.inavap-home .academic-grid > .card:nth-child(3n+2) {border-top-color:#249b83}
-.inavap-home .academic-grid > .card:nth-child(3n+3) {border-top-color:#b87523}
+.inavap-home .academic-grid > .card:nth-child(3n+2) {border-top-color:#708d80}
+.inavap-home .academic-grid > .card:nth-child(3n+3) {border-top-color:#b29867}
 .stat {border:1px solid var(--border);box-shadow:var(--shadow)}
 .stat b {color:var(--primary)}
 .stat span {color:var(--muted)}
@@ -132,40 +132,40 @@ progress {accent-color:var(--success);max-width:100%}
 .sample-role small {color:var(--muted)}
 .module-button:hover {color:var(--primary)}
 
-/* Marketing landing — midnight indigo, mint and lilac; workspace remains light. */
+/* Marketing landing — deep maritime navy with champagne accents and warm ivory workspace. */
 body.inavap-home > main.inavap-home:has(.nova-hero) {
-  --bg: #19143c;
-  --ink: #fcfbff;
-  --muted: #d5cfef;
-  --primary: #80ead0;
-  --primary-hover: #a2f7e3;
-  --on-primary: #142d30;
-  --accent: #bfaeff;
-  --surface: #28214c;
-  --surface-soft: #362b64;
-  --border: #52467a;
-  --input-border: #9587c4;
-  --input-bg: #252049;
-  --focus: #a6f5e4;
-  --glow: #4a338c;
-  --preview-top: #3b2d6c;
-  --preview-bottom: #211b46;
-  --preview-shadow: #0d082b70;
-  --orbit-glow: #80ead036;
-  --orbit-ring: #bfaeff24;
-  --orbit-ring-outer: #bfaeff14;
-  --shadow: 0 12px 36px #0d082b35;
+  --bg: #152633;
+  --ink: #faf7ef;
+  --muted: #d0d7d9;
+  --primary: #d9be89;
+  --primary-hover: #edd6aa;
+  --on-primary: #26333a;
+  --accent: #dcc69d;
+  --surface: #233744;
+  --surface-soft: #304653;
+  --border: #51636b;
+  --input-border: #9aacae;
+  --input-bg: #203542;
+  --focus: #e7cf9e;
+  --glow: #344d59;
+  --preview-top: #344b58;
+  --preview-bottom: #203543;
+  --preview-shadow: #09172270;
+  --orbit-glow: #d9be8936;
+  --orbit-ring: #dcc69d24;
+  --orbit-ring-outer: #dcc69d14;
+  --shadow: 0 12px 36px #09172235;
   color-scheme: dark;
-  background:radial-gradient(ellipse at 82% 12%, #493285 0, transparent 48%),radial-gradient(ellipse at 8% 88%, #1f3e55 0, transparent 36%),var(--bg);
+  background:radial-gradient(ellipse at 82% 12%, #344b58 0, transparent 48%),radial-gradient(ellipse at 8% 88%, #203b43 0, transparent 36%),var(--bg);
 }
 .nova-hero h1 span {color:var(--primary)}
 .nova-hero .eyebrow,.nova-features .eyebrow,.nova-caption span {color:var(--accent)}
 .nova-orbit div {border-color:var(--primary);color:var(--primary)}
-.nova-mini span:nth-child(2) {background:#80ead014;border-color:#80ead04d}
-.nova-mini span:nth-child(3) {background:#bfaeff18;border-color:#bfaeff60}
-.nova-features .grid > .card {background:linear-gradient(155deg,#312758,#27204b);border-color:#52467a}
+.nova-mini span:nth-child(2) {background:#d9be8914;border-color:#d9be894d}
+.nova-mini span:nth-child(3) {background:#dcc69d18;border-color:#dcc69d60}
+.nova-features .grid > .card {background:linear-gradient(155deg,#293d49,#223542);border-color:#51636b}
 .nova-features .grid > .card:nth-child(3n+2) .nova-number {color:var(--primary)}
-.nova-features .grid > .card:nth-child(3n+3) .nova-number {color:#ffcf91}
+.nova-features .grid > .card:nth-child(3n+3) .nova-number {color:#d6bc91}
 .nova-features .grid > .card:hover {border-color:var(--accent)}
 .nova-footer a:hover {color:var(--primary)}
 
