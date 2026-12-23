@@ -103,7 +103,7 @@ export default function LoginPage() {
           </button>
         </form>
         {mode === "signin" ? (
-          <button type="button" className="btn full" disabled={loading} onClick={() => switchTo("signup")}>
+          <button type="button" className="btn secondary full" disabled={loading} onClick={() => switchTo("signup")}>
             New to {platformName}? Create student account
           </button>
         ) : (
