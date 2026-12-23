@@ -1,6 +1,6 @@
 # INAVAP API v1
 
-INAVAP owns these application-facing REST endpoints. They are served by the existing Next.js application, backed by the existing Supabase authentication and PostgreSQL data service. No new dependencies, vendor accounts, secrets, or schema migrations are required. The course catalog is the first screen migrated to this interface. Other screens still use the existing direct Supabase client until migrated.
+INAVAP owns these application-facing REST endpoints. They are served by the existing Next.js application, backed by the existing Supabase authentication and PostgreSQL data service. No new dependencies, vendor accounts, secrets, or schema migrations are required. The course catalog, attendance and certificates use this interface with a shared client list hook, loading/error states and pagination. Other screens still use the existing direct Supabase client until migrated.
 
 ## Contract
 
@@ -43,6 +43,6 @@ All errors have the shape `{"error":{"code":"...","message":"..."}}`, with 400 i
 
 ## Verification and portability
 
-Run `node --test tests/inavap-api.test.mjs` (Node.js 24 recommended) for the dependency-free mocked service tests. They cover token validation, profile/organization suspension, scoping, pagination, enrollment, assignment creation, submission/revision and failure handling. Run `npm run typecheck` and `npm run build` with the project's normal dependencies before deployment. Mock tests are not a substitute for integration tests with a real test institution and role-specific accounts.
+Run `node --test tests/inavap-api.test.mjs` (Node.js 24 recommended) for the dependency-free mocked service tests. They cover token validation, profile/organization suspension, scoping, pagination, enrollment, assignment creation, submission/revision and failure handling. Run `npm run typecheck` and `npm run build` with the project's normal dependencies before deployment. The GitHub Actions quality workflow runs these checks and the mocked API tests on pull requests and the main branch using placeholder configuration, not live credentials. Mock tests are not a substitute for integration tests with a real test institution and role-specific accounts.
 
 Next steps: migrate remaining browser pages; build faculty grading and attendance write APIs, parent/student linking, institute and platform administration, employer write operations and learning progress; add staging-only multi-role and cross-tenant tests, audit trails and API-level rate limits. Direct Supabase access remains available to existing screens subject to existing RLS. Before removing it, migrate all workflows and enforce required business rules at the data layer. Separate the data/auth transport from business rules further before moving to a separately hosted PostgreSQL or identity provider. Self-hosting and provider migration are separate operational projects requiring backup, restore, credential/session migration, monitoring and recovery plans.
