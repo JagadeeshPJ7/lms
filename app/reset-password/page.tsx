@@ -37,8 +37,8 @@ export default function ResetPassword() {
     setSaving(true);
     const { error } = await supabase.auth.updateUser({ password });
     setSaving(false);
-    if (error) setError(error.message);
-    else setDone(true);
+    if (error) setError("Unable to change your password. It may not meet the password requirements, or your session may have expired.");
+    else {setPassword("");setConfirm("");setDone(true);}
   }
 
   return (
@@ -60,10 +60,10 @@ export default function ResetPassword() {
           </>
         ) : (
           <form onSubmit={save}>
-            <label htmlFor="password">New password</label>
-            <input id="password" type="password" autoComplete="new-password" minLength={8} required value={password} onChange={(e) => setPassword(e.target.value)} />
+            <label htmlFor="password">New password (at least 12 characters)</label>
+            <input id="password" type="password" autoComplete="new-password" minLength={12} required value={password} onChange={(e) => setPassword(e.target.value)} />
             <label htmlFor="confirm">Repeat new password</label>
-            <input id="confirm" type="password" autoComplete="new-password" minLength={8} required value={confirm} onChange={(e) => setConfirm(e.target.value)} />
+            <input id="confirm" type="password" autoComplete="new-password" minLength={12} required value={confirm} onChange={(e) => setConfirm(e.target.value)} />
             {error && <div className="error" role="alert">{error}</div>}
             <button className="btn primary full" disabled={saving}>{saving ? "Saving…" : "Save new password"}</button>
           </form>
