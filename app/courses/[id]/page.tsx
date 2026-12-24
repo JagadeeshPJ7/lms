@@ -176,6 +176,7 @@ export default function CoursePage() {
             {isStudent && enrolled && <span className="tag">{done}/{total} lessons complete</span>}
             {isStudent && enrolled && complete && !certificate && <button className="btn primary" onClick={claimCertificate} disabled={busy}>{busy ? "Issuing…" : "Claim my certificate"}</button>}
             {certificate && <Link className="btn" href="/certificates">Certificate {certificate.certificate_number} →</Link>}
+            {(canManage || (isStudent && enrolled)) && <Link className="btn primary" href={"/courses/"+id+"/quizzes"}>Course quizzes</Link>}
             {canManage && <><Link className="btn" href="/instructor/attendance">Attendance</Link><Link className="btn" href="/instructor/grades">Grading</Link></>}
           </div>
           {message && <p className="notice" role="status">{message}</p>}
