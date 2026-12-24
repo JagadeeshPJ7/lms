@@ -63,24 +63,56 @@ export function WorkspaceFrame({ children, items, roleLabel, displayName, curren
 }
 
 const isWorkspace = (path: string) => ["/dashboard","/super-admin","/admin","/institute","/instructor","/parent","/business","/courses","/attendance","/assignments","/announcements","/certificates","/career"].some(prefix=>path===prefix||path.startsWith(prefix+"/"));
+// A client-side access gate prevents protected content from mounting until the
+// server-validated user and RLS-visible profile have been verified. The database
+// remains the authorization boundary, including after a session has been issued.
 export function WorkspaceRouter({children}:{children:ReactNode}) {
   const current = usePathname() || "/";
   const protectedPage = isWorkspace(current);
-  const [profile,setProfile] = useState<{ name: string; role: string } | null>(null);
+  type Access = { path:string; kind:"loading"|"denied"|"error" } | {path:string;kind:"allowed";name:string;role:string};
+  const [access,setAccess] = useState<Access>({path:"",kind:"loading"});
+  const [retry,setRetry] = useState(0);
   useEffect(()=>{
-    if(!protectedPage){setProfile(null);return;}
+    if(!protectedPage)return;
     let alive=true;
+    let sequence=0;
     async function load(){
-      const {data:{user}}=await supabase.auth.getUser();
-      if(!user||!alive)return;
-      const {data}=await supabase.from("profiles").select("role,full_name").eq("id",user.id).maybeSingle();
-      if(alive)setProfile({name:data?.full_name || user.email || "INAVAP account",role:data?.role || ""});
+      const request=++sequence;
+      const currentRequest=()=>alive&&request===sequence;
+      try{
+        const {data:{user},error:authError}=await supabase.auth.getUser();
+        if(!currentRequest())return;
+        if(!user){
+          if(authError && authError.name!=="AuthSessionMissingError"){
+            setAccess({path:current,kind:"error"});return;
+          }
+          location.replace("/login");return;
+        }
+        const {data,error}=await supabase.from("profiles").select("role,full_name,status").eq("id",user.id).maybeSingle();
+        if(!currentRequest())return;
+        if(error){setAccess({path:current,kind:"error"});return;}
+        if(!data || data.status!=="active" || !navigation[data.role]){
+          setAccess({path:current,kind:"denied"});return;
+        }
+        setAccess({path:current,kind:"allowed",name:data.full_name||user.email||"INAVAP account",role:data.role});
+      }catch{if(currentRequest())setAccess({path:current,kind:"error"});}
     }
     void load();
-    return ()=>{alive=false;};
-  },[protectedPage]);
+    // Recheck entitlement on return to a tab and periodically during use.
+    // Requests are also protected independently by restrictive database policies.
+    window.addEventListener("focus",load);
+    const timer=window.setInterval(load,60000);
+    const {data:{subscription}}=supabase.auth.onAuthStateChange((event)=>{
+      if(event==="SIGNED_OUT"&&alive){location.replace("/login");}
+    });
+    return ()=>{alive=false;window.removeEventListener("focus",load);window.clearInterval(timer);subscription.unsubscribe();};
+  },[protectedPage,current,retry]);
   if(!protectedPage)return <>{children}</>;
-  const items=[overview,...(navigation[profile?.role||""]||[])];
-  async function exit(){await supabase.auth.signOut();location.href="/";}
-  return <WorkspaceFrame items={items} current={current} roleLabel={roleName(profile?.role||"")} displayName={profile?.name||"INAVAP"} onExit={exit}>{children}</WorkspaceFrame>;
+  async function exit(){await supabase.auth.signOut();location.replace("/login");}
+  if(access.path!==current||access.kind==="loading")return <main className="container"><div className="form-card"><p role="status">Verifying workspace access…</p></div></main>;
+  if(access.kind==="denied")return <main className="container"><div className="form-card"><h2>Workspace access unavailable</h2><p>Your account or organization may be inactive. Please contact your administrator for assistance.</p><button type="button" className="btn primary full" onClick={exit}>Sign out</button></div></main>;
+  if(access.kind==="error")return <main className="container"><div className="form-card"><h2>Unable to verify access</h2><p role="alert">Your workspace is protected until we can verify your account.</p><button type="button" className="btn primary full" onClick={()=>{setAccess({path:current,kind:"loading"});setRetry(n=>n+1);}}>Try again</button><button type="button" className="btn full" onClick={exit}>Sign out</button></div></main>;
+  if(access.kind!=="allowed")return null;
+  const items=[overview,...(navigation[access.role]||[])];
+  return <WorkspaceFrame items={items} current={current} roleLabel={roleName(access.role)} displayName={access.name} onExit={exit}>{children}</WorkspaceFrame>;
 }
