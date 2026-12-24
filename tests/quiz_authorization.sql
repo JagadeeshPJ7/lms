@@ -1,3 +1,4 @@
+BEGIN;
 -- Rollback-only fixtures; run after the staged quiz SQL within BEGIN ... ROLLBACK.
 INSERT INTO auth.users(id,email,raw_user_meta_data) VALUES
  ('b2990111-1717-4a12-8000-000000000001','inavap-quiz-instructor@example.invalid','{}'::jsonb),
@@ -38,3 +39,5 @@ SELECT set_config('request.jwt.claim.sub','b2990111-1717-4a12-8000-000000000001'
 DO $test$ BEGIN IF NOT EXISTS(SELECT 1 FROM public.quiz_attempts WHERE quiz_id=current_setting('inavap.test_quiz')::uuid AND score=1) THEN RAISE EXCEPTION 'Instructor cannot view student result'; END IF; END $test$;
 RESET ROLE;
 SELECT 'Quiz authorization and automatic grading checks passed (rolled back)' AS result;
+
+ROLLBACK;

@@ -1,25 +1,24 @@
 # MFA rollout and verification
 
-All existing workspaces offer Account security. Users can add a TOTP authenticator,
-verify setup, and use a backup factor. The challenge page redirects to the workspace
-only after AAL2. Users with no verified factors are not locked out.
+Account security offers optional time-based authenticator enrollment, verification,
+backup-factor enrollment, and removal after MFA verification. A password-only
+session for an enrolled user is redirected to the MFA challenge. The database
+requires AAL2 for accounts with any verified MFA factor, including direct API
+requests; accounts without verified factors retain their existing access. The
+same migration aligns direct self-enrollment and submission permissions with
+the first-party API. It changes no existing user credentials or factors.
 
-The accompanying SQL is intentionally staged before production migration.
-Apply only after the preview build succeeds and the signed-in authenticator flow
-has been tested. It extends the existing private active-account helper to require
-AAL2 for enrolled accounts, without changing existing account status or password
-settings. It also aligns direct data API self-enrollment/submission policies with
-the first-party API; a manager may continue grading.
+The migration is recorded in supabase/migrations. Run tests/mfa_authorization.sql
+as a complete transaction; all fictional fixtures roll back. On December 24,
+2026 the database authorization tests passed before and after migration,
+including AAL1 denial for a verified factor, AAL2 allowance, incomplete setup
+allowance, and no lockout for unenrolled administrators. The preview build,
+CI type check and 27 mocked API tests passed.
 
-Test the SQL in one transaction: BEGIN; run staged migration SQL; run
-tests/mfa_authorization.sql; ROLLBACK. Do not execute the fixtures as a standalone
-script without a transaction. Test the actual Auth/TOTP flow with a dedicated
-authorized test user before rollout, including a new AAL1 session, incorrect code,
-correct code, logout and sign-in. Check that a password-only session cannot access
-protected tables or endpoints after verified enrollment. Do not share QR codes,
-enrollment secrets, or session tokens.
-
-Recovery: keep a backup authenticator. A lost last factor requires verified
-account recovery through the authorized Supabase administrator; no self-service
-recovery codes are provided. Once the staged migration has been applied, store
-the generated migration history in supabase/migrations. 
+Live Auth/TOTP enrollment/sign-in with a dedicated test account is still to
+be verified. Do not use real users' credentials or share QR codes, enrollment
+secrets or tokens. Test incorrect and correct codes, sign out and fresh sign-in,
+and confirm direct API access cannot bypass the challenge. Keep a backup
+authenticator: losing the last factor requires verified account recovery through
+an authorized Supabase administrator; no self-service recovery codes are provided.
+Compromised-password protection remains a separate Supabase Auth configuration item.

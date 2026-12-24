@@ -1,3 +1,4 @@
+BEGIN;
 -- Run in a disposable database, or as one complete transaction. No fixtures persist.
 INSERT INTO auth.users(id,email,raw_user_meta_data) VALUES
  ('b1990111-1717-4a12-8000-000000000001','inavap-mfa-test@example.invalid','{}'::jsonb),
@@ -47,3 +48,4 @@ DO $test$ BEGIN
 END $test$;
 RESET ROLE;
 SELECT 'MFA and direct API policy authorization checks passed (rolled back)' AS result;
+ROLLBACK;
