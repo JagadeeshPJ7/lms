@@ -73,7 +73,7 @@ export default function SecurityPage(){
       {loading?<p role="status">Checking security settings…</p>:<>
         <p><span className="tag">{verified.length?"Enabled":"Not enabled"}</span></p>
         <p>Use a time-based authenticator app to add a second layer of protection. Keep a backup authenticator on a secure device before removing an existing one.</p>
-        {verified.map((f,i)=><div key={f.id} style={{display:"flex",gap:12,alignItems:"center",flexWrap:"wrap",padding:"12px 0",borderTop:"1px solid #e5e7eb"}}>
+        {verified.map((f,i)=><div key={f.id} style={{display:"flex",gap:12,alignItems:"center",flexWrap:"wrap",padding:"12px 0",borderTop:"1px solid var(--border)"}}>
           <strong>{f.friendly_name||"Authenticator "+(i+1)}</strong>
           <button type="button" className="btn" disabled={busy||!!pending} onClick={()=>{setRemoveId(f.id);setError("");setNotice("");}}>Remove</button>
           {removeId===f.id&&<div style={{width:"100%"}}><p role="alert">{verified.length===1?"Removing your last authenticator disables two-step verification.":"Remove this authenticator from your account?"}</p><button className="btn primary" disabled={busy} onClick={remove}>Confirm removal</button> <button className="btn" disabled={busy} onClick={()=>setRemoveId("")}>Keep it</button></div>}
