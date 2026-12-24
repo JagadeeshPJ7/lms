@@ -103,7 +103,7 @@ export default function CourseQuizzes(){
         <h2>New quiz</h2><p>Each question has four choices and one correct answer. Students receive the total score after one submitted attempt. Published questions are fixed.</p>
         <label htmlFor="quiz-title">Quiz title</label><input id="quiz-title" required maxLength={200} value={draftTitle} onChange={e=>setDraftTitle(e.target.value)} disabled={busy}/>
         <label htmlFor="quiz-description">Instructions (optional)</label><textarea id="quiz-description" maxLength={4000} value={description} onChange={e=>setDescription(e.target.value)} disabled={busy}/>
-        {draft.map((q,i)=><fieldset key={i} style={{border:"1px solid #e5e7eb",borderRadius:14,padding:16,margin:"12px 0",minWidth:0}} disabled={busy}>
+        {draft.map((q,i)=><fieldset key={i} style={{border:"1px solid var(--border)",borderRadius:14,padding:16,margin:"12px 0",minWidth:0}} disabled={busy}>
           <legend><b>Question {i+1}</b></legend><label htmlFor={"prompt-"+i}>Question</label><textarea id={"prompt-"+i} maxLength={2000} required value={q.prompt} onChange={e=>editQuestion(i,{prompt:e.target.value})}/>
           {q.options.map((o,j)=><div key={j}><label htmlFor={"option-"+i+"-"+j}>Choice {String.fromCharCode(65+j)}</label><input id={"option-"+i+"-"+j} required maxLength={500} value={o} onChange={e=>editQuestion(i,{options:q.options.map((x,k)=>k===j?e.target.value:x)})}/></div>)}
           <label htmlFor={"correct-"+i}>Correct choice</label><select id={"correct-"+i} value={q.correct_index} onChange={e=>editQuestion(i,{correct_index:Number(e.target.value)})}>{q.options.map((_,j)=><option key={j} value={j}>Choice {String.fromCharCode(65+j)}</option>)}</select>
@@ -122,7 +122,7 @@ export default function CourseQuizzes(){
             {attempts.length?<div className="table-wrap"><table><thead><tr><th>Student</th><th>Score</th><th>Submitted</th></tr></thead><tbody>{attempts.map(a=><tr key={a.id}><td>{a.profiles?.full_name||"Student"}</td><td>{a.score} / {a.total}</td><td>{new Date(a.submitted_at).toLocaleString()}</td></tr>)}</tbody></table></div>:<p>No student attempts yet.</p>}
           </>:attempts.length?<div role="status"><h3>Quiz completed</h3><p>Score: <strong>{attempts[0].score} / {attempts[0].total}</strong></p><p>Submitted {new Date(attempts[0].submitted_at).toLocaleString()}</p></div>:
           questions.length?<form onSubmit={submit}>
-            {questions.map((q,i)=><fieldset key={q.id} disabled={busy} style={{border:"1px solid #e5e7eb",borderRadius:14,padding:16,margin:"12px 0",minWidth:0}}><legend><b>{i+1}. {q.prompt}</b></legend>
+            {questions.map((q,i)=><fieldset key={q.id} disabled={busy} style={{border:"1px solid var(--border)",borderRadius:14,padding:16,margin:"12px 0",minWidth:0}}><legend><b>{i+1}. {q.prompt}</b></legend>
               {q.options.map((option,index)=><label key={index} style={{display:"flex",gap:10,alignItems:"center",padding:"8px 0"}}><input type="radio" name={q.id} required checked={answers[q.id]===index} onChange={()=>setAnswers(old=>({...old,[q.id]:index}))} style={{width:"auto",margin:0}}/>{option}</label>)}
             </fieldset>)}
             <p>Review your answers before submitting. Only one attempt is allowed.</p><button className="btn primary" disabled={busy||questions.some(q=>answers[q.id]===undefined)}>{busy?"Submitting…":"Submit quiz"}</button>
