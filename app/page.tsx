@@ -24,7 +24,7 @@ export default function Home() {
           <p>One workspace for students, families, instructors, institutes and employers, from the first lesson to the first job.</p>
           <div className="actions">
             <Link className="btn primary" href="/login">Enter your workspace →</Link>
-            <Link className="btn" href="/demo">Try a sample role</Link>
+            <Link className="btn secondary" href="/demo">Try a sample role</Link>
           </div>
         </div>
         <aside className="nova-preview" aria-label="Illustration of a learning journey">

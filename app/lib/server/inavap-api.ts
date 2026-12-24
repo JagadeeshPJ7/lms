@@ -167,7 +167,8 @@ function database(request: Request, config: Config) {
     if (!profile || profile.status !== "active" || typeof profile.role !== "string" || !roles.has(profile.role)) forbidden("An active INAVAP profile is required.");
     const organization_id = profile.organization_id;
     if (organization_id !== null && (typeof organization_id !== "string" || !uuidPattern.test(organization_id))) forbidden();
-    if (organization_id) {
+    // Platform administrators are independent of tenant state, matching private.is_active_account().
+    if (organization_id && !["admin", "super_admin"].includes(profile.role)) {
       const [org] = await rows("organizations", { select: "id,status", id: "eq." + organization_id, limit: "1" });
       if (!org || org.status !== "active") forbidden("An active organization is required.");
     }

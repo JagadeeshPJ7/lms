@@ -207,3 +207,31 @@ test("data service failures are sanitized", async () => {
   assert.equal(r.status, 503);
   assert.doesNotMatch(JSON.stringify(r.json), /private/);
 });
+
+
+test("platform admin remains authorized independently of tenant status", async () => {
+  for (const role of ["admin", "super_admin"]) {
+    const r = await run("me", {}, fixture({ role, orgStatus: "suspended" }));
+    assert.equal(r.status, 200);
+    assert.ok(!r.calls.some(c => c.resource === "organizations"));
+  }
+});
+test("every non-student role is denied student-only resources", async () => {
+  for (const role of ["admin","super_admin","institute_admin","instructor","parent","business"]) {
+    for (const [resource,query] of [["enrollments",""],["attendance",""],["assignments","?course_id="+course],["submissions","?assignment_id="+assignment],["certificates",""],["jobs",""]]) {
+      const r = await run(resource, { query }, fixture({role}));
+      assert.equal(r.status, 403, role + " accessing " + resource);
+    }
+  }
+});
+test("institute admins cannot create assignments in a foreign organization", async () => {
+  const opts = { method:"POST", payload:{ course_id:course, title:"Lab" } };
+  assert.equal((await run("assignments",opts,fixture({ role:"institute_admin", courses:[{id:course,organization_id:other,status:"published"}] }))).status,403);
+  assert.equal((await run("assignments",opts,fixture({ role:"institute_admin" }))).status,201);
+});
+test("RLS denial is sanitized and fails closed before further access", async () => {
+  const r=await run("courses",{},fixture({override:c=>c.resource==="profiles"?response({code:"42501",message:"private"},403):null}));
+  assert.equal(r.status,403);
+  assert.ok(!r.calls.some(c=>c.resource==="courses"));
+  assert.doesNotMatch(JSON.stringify(r.json),/private/);
+});

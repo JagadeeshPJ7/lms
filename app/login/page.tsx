@@ -55,7 +55,7 @@ export default function LoginPage() {
         window.location.href = "/dashboard";
       }
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Unable to complete request. Please try again.");
+      setError(mode === "signin" ? "Unable to sign in. Check your credentials or request a password reset." : mode === "reset" ? "Unable to request a reset right now. Please try again later." : "Unable to create an account. Check your details and use a strong password, or try again later.");
     } finally {
       setLoading(false);
     }
@@ -79,12 +79,12 @@ export default function LoginPage() {
           <input id="email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
           {mode !== "reset" && (
             <>
-              <label htmlFor="password">Password</label>
+              <label htmlFor="password">Password{mode === "signup" ? " (at least 12 characters)" : ""}</label>
               <input
                 id="password"
                 type="password"
                 autoComplete={mode === "signup" ? "new-password" : "current-password"}
-                minLength={mode === "signup" ? 8 : undefined}
+                minLength={mode === "signup" ? 12 : undefined}
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
@@ -103,7 +103,7 @@ export default function LoginPage() {
           </button>
         </form>
         {mode === "signin" ? (
-          <button type="button" className="btn full" disabled={loading} onClick={() => switchTo("signup")}>
+          <button type="button" className="btn secondary full" disabled={loading} onClick={() => switchTo("signup")}>
             New to {platformName}? Create student account
           </button>
         ) : (

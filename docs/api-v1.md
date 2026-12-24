@@ -4,7 +4,7 @@ INAVAP owns these application-facing REST endpoints. They are served by the exis
 
 ## Contract
 
-Base path: `/api/v1` on the same INAVAP deployment. All routes except health require the signed-in user's access token in `Authorization: Bearer <access-token>`. The API verifies the token with the auth service, looks up the caller's active profile and organization, and forwards the user's token and existing publishable key to the data layer. PostgreSQL RLS remains authoritative. Never use a service-role key here, or log real tokens. The health endpoint is liveness only; it does not verify database availability.
+Base path: `/api/v1` on the same INAVAP deployment. All routes except health require the signed-in user's access token in `Authorization: Bearer <access-token>`. The API verifies the token with the auth service, looks up the caller's active profile and organization (platform administrators remain independent of tenant status), and forwards the user's token and existing publishable key to the data layer. PostgreSQL RLS remains authoritative. Never use a service-role key here, or log real tokens. The health endpoint is liveness only; it does not verify database availability.
 
 | Method | Path (relative to base) | Purpose and permissions |
 | --- | --- | --- |

@@ -15,6 +15,7 @@ export default function Admin() {
   const [orgs, setOrgs] = useState<Org[]>([]);
   const [access, setAccess] = useState<"loading" | "allowed" | "denied">("loading");
   const [canEdit, setCanEdit] = useState(false);
+  const [myRole, setMyRole] = useState("");
   const [myId, setMyId] = useState("");
   const [search, setSearch] = useState("");
   const [msg, setMsg] = useState("");
@@ -26,6 +27,7 @@ export default function Admin() {
     const p = await supabase.from("profiles").select("role").eq("id", user.id).maybeSingle();
     if (!["admin", "super_admin", "institute_admin"].includes(p.data?.role)) { setAccess("denied"); return; }
     setCanEdit(["admin", "super_admin"].includes(p.data?.role));
+    setMyRole(p.data?.role ?? "");
     const [list, o] = await Promise.all([
       supabase.from("profiles").select("id,email,full_name,role,created_at,status,organization_id").order("created_at", { ascending: false }),
       supabase.from("organizations").select("id,name").order("name"),
@@ -38,10 +40,13 @@ export default function Admin() {
 
   useEffect(() => { void load(); }, [load]);
 
+  const isEditable = (u: User) => canEdit && u.id !== myId && (myRole === "super_admin" || !["admin","super_admin"].includes(u.role));
+  const assignableRoles = roles.filter(r => myRole === "super_admin" || !["admin","super_admin"].includes(r));
   async function change(id: string, patch: Partial<User>, success: string) {
-    if (!canEdit) return;
-    const { error } = await supabase.from("profiles").update(patch).eq("id", id);
-    setMsg(error ? error.message : success);
+    const target = users.find(u=>u.id===id);
+    if (!target || !isEditable(target) || (patch.role && !assignableRoles.includes(patch.role))) return;
+    const { data, error } = await supabase.from("profiles").update(patch).eq("id", id).select("id").maybeSingle();
+    setMsg(error || !data ? "Change not authorized or the user could not be updated." : success);
     await load();
   }
 
@@ -61,6 +66,7 @@ export default function Admin() {
       <section className="page-head"><div className="eyebrow">Platform control</div><h1>Administration Center</h1><p>Manage people, their roles and which institute they belong to.</p></section>
       <div className="stat-grid">{roles.map((r) => <div className="stat" key={r}><b>{users.filter((u) => u.role === r).length}</b><span>{label(r)}</span></div>)}</div>
       <div className="actions"><Link className="btn primary" href="/admin/courses">Course operations</Link><Link className="btn" href="/instructor">Teaching workspace</Link></div>
+      {myRole === "admin" && <div className="notice">Only super administrators can manage platform administrator accounts.</div>}
       {!canEdit && <div className="notice">Institute administrators can review the people in their institute. Role changes are made by platform administrators.</div>}
       {msg && <div className="notice" role="status">{msg}</div>}
       <label htmlFor="user-search">Find a person</label>
@@ -72,12 +78,12 @@ export default function Admin() {
             {shown.map((u) => (
               <tr key={u.id}>
                 <td><b>{u.full_name || "Unnamed user"}</b><br /><span className="muted">{u.email}</span></td>
-                <td>{canEdit && u.id !== myId ? (
+                <td>{isEditable(u) ? (
                   <select aria-label={"Role for " + (u.full_name || u.email)} value={u.role} onChange={(e) => change(u.id, { role: e.target.value }, "Role updated.")}>
-                    {roles.map((r) => <option key={r} value={r}>{label(r)}</option>)}
+                    {assignableRoles.map((r) => <option key={r} value={r}>{label(r)}</option>)}
                   </select>
                 ) : <span className="tag">{label(u.role)}</span>}</td>
-                <td>{canEdit ? (
+                <td>{isEditable(u) ? (
                   <select aria-label={"Institute for " + (u.full_name || u.email)} value={u.organization_id ?? ""} onChange={(e) => change(u.id, { organization_id: e.target.value || null }, "Institute updated.")}>
                     <option value="">None</option>
                     {orgs.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
