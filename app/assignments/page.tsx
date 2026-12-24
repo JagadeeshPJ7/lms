@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { supabase } from "../lib/supabase";
 import { Brand } from "../components/brand";
+import { apiMutation } from "../lib/api-mutation";
 
 type Submission = { id: string; student_id: string; score: number | null; feedback: string | null; submitted_at: string; submission_text: string | null };
 type Assignment = { id: string; title: string | null; description: string | null; due_at: string | null; max_score: number | null; courses: { title: string } | null; submissions: Submission[] };
@@ -17,7 +18,8 @@ export default function Assignments() {
   const load = useCallback(async () => {
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) { location.href = "/login"; return; }
-    const enrolled = await supabase.from("enrollments").select("course_id").eq("student_id", user.id);
+    const enrolled = await supabase.from("enrollments").select("course_id").eq("student_id", user.id).eq("status","active");
+    if(enrolled.error){setMsg("Assignments could not be loaded. Please try again.");setLoading(false);return;}
     const ids = (enrolled.data ?? []).map((e) => e.course_id);
     if (!ids.length) { setRows([]); setLoading(false); return; }
     const { data, error } = await supabase
@@ -38,10 +40,7 @@ export default function Assignments() {
     if (!user) return;
     const answer = (text[a.id] ?? a.submissions[0]?.submission_text ?? "").trim();
     setBusy(a.id);
-    const { error } = await supabase.from("submissions").upsert(
-      { assignment_id: a.id, student_id: user.id, submission_text: answer },
-      { onConflict: "assignment_id,student_id" },
-    );
+    const { error } = await apiMutation("submissions",a.submissions.length?"PATCH":"POST",{assignment_id:a.id,submission_text:answer});
     setBusy("");
     setMsg(error ? error.message : "Submission saved.");
     if (!error) await load();

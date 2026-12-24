@@ -1,9 +1,28 @@
 "use client";
-import {supabase} from "../lib/supabase";
-import {Brand, platformName} from "../components/brand";
-import {useEffect,useState} from "react";
+
 import Link from "next/link";
-type Course={id:string;title:string;description:string|null;category:string|null;level:string};
-export default function CoursesPage(){const[courses,setCourses]=useState<Course[]>([]);const[loading,setLoading]=useState(true);
-useEffect(()=>{(async()=>{const{data:{user}}=await supabase.auth.getUser();if(!user){location.href="/login";return;}const{data}=await supabase.from("courses").select("id,title,description,category,level").order("created_at",{ascending:false});setCourses(data??[]);setLoading(false)})()},[]);
-return <main className="app-shell inavap-home"><div className="ambient"/><div className="container"><nav className="nav"><Link href="/dashboard" className="brand"><Brand/></Link><Link href="/dashboard" className="btn">Dashboard</Link></nav><section className="page-head"><div className="eyebrow">Learning</div><h1>Courses</h1><p>Explore the courses available in {platformName}.</p></section>{loading?<div className="card">Loading courses...</div>:<div className="grid">{courses.map(c=><article className="card" key={c.id}><div className="tag">{c.category??"Course"} · {c.level}</div><h3>{c.title}</h3><p>{c.description??"Course description coming soon."}</p><Link className="btn primary" href={"/courses/"+c.id} style={{marginTop:18}}>Open course</Link></article>)}{!courses.length&&<div className="card"><h3>No courses yet</h3><p>Your instructor or administrator can add courses here.</p></div>}</div>}</div></main>}
+import { Brand, platformName } from "../components/brand";
+import { ListPagination } from "../components/list-pagination";
+import { useApiList } from "../lib/use-api-list";
+
+type Course = { id: string; title: string; description: string | null; category: string | null; level: string | null };
+
+export default function CoursesPage() {
+  const page = useApiList<Course>("courses");
+  return <main className="app-shell inavap-home">
+    <div className="ambient"/>
+    <div className="container">
+      <nav className="nav"><Link href="/dashboard" className="brand"><Brand/></Link><Link href="/dashboard" className="btn">Dashboard</Link></nav>
+      <section className="page-head"><div className="eyebrow">Learning</div><h1>Courses</h1><p>Explore the courses available in {platformName}.</p></section>
+      {page.loading ? <div className="card" role="status">Loading courses...</div> : page.error ?
+        <div className="card" role="alert"><p>{page.error}</p><button className="btn" onClick={page.retry}>Try again</button></div> :
+        <>
+          <div className="grid">
+            {page.items.map(c => <article className="card" key={c.id}><div className="tag">{c.category ?? "Course"} · {c.level ?? "Beginner"}</div><h3>{c.title}</h3><p>{c.description ?? "Course description coming soon."}</p><Link className="btn primary" href={"/courses/" + c.id} style={{ marginTop: 18 }}>Open course</Link></article>)}
+            {!page.items.length && <div className="card"><h3>{page.offset ? "No more courses" : "No courses yet"}</h3><p>{page.offset ? "Go back to the previous page." : "Your instructor or administrator can add courses here."}</p></div>}
+          </div>
+          <ListPagination {...page} label="Course"/>
+        </>}
+    </div>
+  </main>;
+}
