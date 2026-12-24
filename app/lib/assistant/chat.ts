@@ -28,11 +28,19 @@ function toolsFor(role: Role) {
   }));
 }
 
-export async function chat(role: Role, input: unknown, signal: AbortSignal) {
+// Only gateway failures should offer a browser model. Authentication failures
+// and invalid requests must reach the UI as ordinary errors.
+export class CloudUnavailable extends Problem {
+  constructor() { super(503, "Cloud chat is unavailable. You can still use Tasks and Study."); }
+}
+
+export async function chat(role: Role, input: unknown, request: Request) {
   const history = messages(input);
   const model = process.env.AI_GATEWAY_MODEL?.trim();
-  const token = process.env.AI_GATEWAY_API_KEY || process.env.VERCEL_OIDC_TOKEN;
-  if (!model || !token) throw new Problem(503, "AI chat is not connected. You can still use Tasks and Study.");
+  // Vercel rotates this server-side header. Read it afresh on every request.
+  const oidc = process.env.VERCEL === "1" ? request.headers.get("x-vercel-oidc-token") : null;
+  const token = process.env.AI_GATEWAY_API_KEY || oidc || process.env.VERCEL_OIDC_TOKEN;
+  if (!model || !token) throw new CloudUnavailable();
   const system = [
     "You are INAVAP AI, a conversational general-purpose assistant. Answer questions on any topic, inside or outside school.",
     "Use the user’s language. Explain clearly, with examples suited to their level. Support follow-ups, writing, code and practice. Be honest about uncertainty, current facts and limits. You have no live web access.",
@@ -48,14 +56,14 @@ export async function chat(role: Role, input: unknown, signal: AbortSignal) {
   try {
     response = await fetch("https://ai-gateway.vercel.sh/v1/chat/completions", {
       method: "POST", cache: "no-store", redirect: "error",
-      signal: AbortSignal.any([signal, AbortSignal.timeout(30000)]),
+      signal: AbortSignal.any([request.signal, AbortSignal.timeout(30000)]),
       headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
       body: JSON.stringify({ model, messages: [{ role: "system", content: system }, ...history],
         max_tokens: 1500, parallel_tool_calls: false, tools: toolsFor(role) }),
     });
-  } catch { throw new Problem(503, "AI chat timed out. Please try again."); }
+  } catch { throw new CloudUnavailable(); }
   if (response.status === 429) throw new Problem(429, "AI chat is busy. Please wait a minute and retry.");
-  if (!response.ok) throw new Problem(503, "AI chat is unavailable. You can still use Tasks and Study.");
+  if (!response.ok) throw new CloudUnavailable();
   const choice = (await response.json())?.choices?.[0];
   const calls = choice?.message?.tool_calls;
   if (calls?.length) {

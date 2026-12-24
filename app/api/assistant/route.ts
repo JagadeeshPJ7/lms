@@ -2,7 +2,7 @@ import { createHmac, randomUUID, timingSafeEqual } from "node:crypto";
 import { authenticate, deny, invalid, Problem, uuid, type Context } from "../../lib/assistant/access";
 import { allowed, fields, pickValues, tasks, type Task } from "../../lib/assistant/catalog";
 import { prepare, execute, type Plan } from "../../lib/assistant/changes";
-import { chat } from "../../lib/assistant/chat";
+import { chat, CloudUnavailable } from "../../lib/assistant/chat";
 import { lookup } from "../../lib/assistant/lookup";
 
 export const runtime = "nodejs";
@@ -65,7 +65,7 @@ export async function POST(req: Request) {
     limit(ctx.id, 40);
     if (body.mode === "chat") {
       limit(ctx.id + ":chat", 10);
-      return json(await chat(ctx.role, body.messages, req.signal));
+      return json(await chat(ctx.role, body.messages, req));
     }
     if (body.mode !== "review" && body.mode !== "confirm") invalid("Choose a task or send a question.");
     const task = body.task;
@@ -102,6 +102,7 @@ export async function POST(req: Request) {
     await execute(plan, nonce);
     return json({ result: "Saved in INAVAP. Refresh the module to see the latest record." });
   } catch (e) {
+    if (e instanceof CloudUnavailable) return json({ error: e.message, cloudUnavailable: true }, e.status);
     if (e instanceof Problem) return json({ error: e.message }, e.status);
     return json({ error: "INAVAP could not complete that request. Check your connection and try again." }, 503);
   }

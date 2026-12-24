@@ -35,9 +35,10 @@ function fixture(role = "student", options = {}) {
   const handler = async (url, init) => {
     const u = new URL(url);
     const headers = new Headers(init.headers);
+    assert.equal(headers.has("x-vercel-oidc-token"), false);
     const payload = init.body ? JSON.parse(init.body) : null;
     if (u.host === "ai-gateway.vercel.sh") {
-      assert.equal(headers.get("authorization"), "Bearer fixture-gateway");
+      assert.equal(headers.get("authorization"), "Bearer " + (options.tokens?.[gateway.length] ?? "fixture-gateway"));
       assert.equal(u.pathname, "/v1/chat/completions");
       gateway.push(payload);
       if (options.gatewayCode) return ok({ message: "internal-only" }, options.gatewayCode);
@@ -132,6 +133,47 @@ test("a model response can only propose a role-allowed task and cannot confirm i
   assert.equal((await fixture("student", { message: tool("submit", { text: "model answer" }) }).chat()).values.text, undefined);
   assert.equal((await fixture("admin", { message: tool("changeRole", { accountRole:"super_admin" }) }).chat()).status, 400);
   assert.equal((await fixture("instructor", { message: tool("grade", { confirmation:"yes" }) }).chat()).status, 400);
+});
+test("preview requests use the current Vercel token and keep it out of the prompt and reply", async (t) => {
+  const tokens = ["first-oidc", "rotated-oidc"];
+  const f = fixture("student", { tokens });
+  const env = process.env;
+  t.after(() => { process.env = env; });
+  process.env = { ...env, VERCEL: "1", VERCEL_ENV: "preview", VERCEL_OIDC_TOKEN: "old-token" };
+  delete process.env.AI_GATEWAY_API_KEY;
+  for (const token of tokens) {
+    const res = await f.send({ mode: "chat", messages: [{role:"user",content:"Explain rainbows."}] },
+      { "x-vercel-oidc-token": token });
+    assert.equal(res.status, 200);
+    assert(!JSON.stringify([res, f.gateway]).includes(token));
+  }
+  assert.equal(f.gateway.length,2);
+});
+test("outside Vercel a request header cannot enable cloud chat", async (t) => {
+  const f = fixture();
+  const env = process.env;
+  t.after(() => { process.env = env; });
+  process.env = { ...env, VERCEL: "0" };
+  delete process.env.AI_GATEWAY_API_KEY;
+  delete process.env.VERCEL_OIDC_TOKEN;
+  const res = await f.send({ mode: "chat", messages: [{role:"user",content:"Explain rainbows."}] },
+    { "x-vercel-oidc-token": "fixture-gateway" });
+  assert.equal(res.status,503);
+  assert.equal(res.cloudUnavailable,true);
+  assert.equal(f.gateway.length,0);
+});
+test("a gateway credit block allows device fallback without exposing provider errors or bypassing app sign-in", async () => {
+  const f = fixture("instructor", { gatewayCode: 403 });
+  const res = await f.chat();
+  assert.equal(res.status,503);
+  assert.equal(res.cloudUnavailable,true);
+  assert(!JSON.stringify(res).includes("internal-only"));
+  assert.equal(f.writes.length,0);
+  f.profile.status = "suspended";
+  const denied = await f.chat();
+  assert.equal(denied.status,403);
+  assert.equal(denied.cloudUnavailable,undefined);
+  assert.equal(f.gateway.length,1);
 });
 test("chat limits, missing credentials and provider errors fail safely", async () => {
   const f = fixture();

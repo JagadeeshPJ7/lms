@@ -11,7 +11,7 @@ import styles from "./assistant.module.css";
 
 type Props = { account: { id: string; role: string; cloudChat: boolean }; roleLabel: string;
   items: { label: string; href: string }[]; onOpen: () => void };
-type Reply = { text?: string; task?: Task; values?: Values; error?: string; review?: string;
+type Reply = { text?: string; task?: Task; values?: Values; error?: string; cloudUnavailable?: boolean; review?: string;
   confirmation?: string; preview?: boolean; result?: string };
 type Panel = "Chat" | "Tasks" | "Study";
 const localSamples: Record<Role,string> = {
@@ -88,9 +88,10 @@ export function Assistant({ account, roleLabel, items, onOpen }: Props) {
   const composer = useRef<HTMLTextAreaElement>(null);
   const pending = useRef<AbortController | null>(null);
   const [panel, setPanel] = useState<Panel>("Chat");
-  const [history, setHistory] = useState<(Message & { href?:string; label?:string })[]>([]);
+  const [history, setHistory] = useState<(Message & { href?:string; label?:string; localOnly?: boolean })[]>([]);
   const [device, setDevice] = useState(false);
-  const general = account.cloudChat || device;
+  const [cloud, setCloud] = useState(account.cloudChat);
+  const general = cloud || device;
   const [question, setQuestion] = useState("");
   const [sending, setSending] = useState("");
   const [busy, setBusy] = useState(false);
@@ -108,7 +109,7 @@ export function Assistant({ account, roleLabel, items, onOpen }: Props) {
   const [example, quick] = suggestions[role];
   const sample = general ? example : localSamples[role];
 
-  async function request(body: object, signal: AbortSignal): Promise<Reply> {
+  async function request(body: { mode: string; [key:string]: unknown }, signal: AbortSignal): Promise<Reply> {
     const { data, error } = await supabase.auth.getSession();
     if (error || !data.session || data.session.user.id !== account.id) throw new Error("Sign in again to continue.");
     const response = await fetch("/api/assistant", {
@@ -117,6 +118,7 @@ export function Assistant({ account, roleLabel, items, onOpen }: Props) {
       body: JSON.stringify({ ...body, account: account.id, role }),
     });
     const dataOut: Reply = await response.json().catch(() => ({}));
+    if (body.mode === "chat" && response.status === 503 && dataOut.cloudUnavailable === true) return dataOut;
     if (!response.ok) throw new Error(dataOut.error || "INAVAP could not complete that request.");
     return dataOut;
   }
@@ -134,7 +136,7 @@ export function Assistant({ account, roleLabel, items, onOpen }: Props) {
   }
   function resetTask() { setTask(null); setResult(""); setValues({}); setReview(null); setError(""); }
   function newChat() {
-    setHistory([]); setQuestion(""); setPanel("Chat"); resetTask();
+    setHistory([]); setCloud(account.cloudChat); setQuestion(""); setPanel("Chat"); resetTask();
     requestAnimationFrame(() => composer.current?.focus());
   }
   async function openTask(id: Task, initial: Values = {}, signal?: AbortSignal) {
@@ -161,19 +163,34 @@ export function Assistant({ account, roleLabel, items, onOpen }: Props) {
     if (!prompt || busy || !isRole(role)) return;
     void run(async signal => {
       setSending(prompt);
-      const next: Message[] = [...history.slice(-8), { role: "user", content: prompt }];
-      while (next.reduce((n, m) => n + m.content.length, 0) > 20000) next.splice(0, 2);
       const local = localRequest(role, items, prompt);
+      const turn = { role: "user" as const, content: prompt, localOnly: !!local };
+      const next: Message[] = [...history.filter(m => !m.localOnly).slice(-8), turn];
+      while (next.reduce((n, m) => n + m.content.length, 0) > 20000) next.splice(0, 2);
       const messages = next.map(({role,content}) => ({role, content}));
-      const reply: Reply & { href?:string; label?:string } = local ?? (account.cloudChat
-        ? await request({ mode: "chat", messages }, signal) : { text: await deviceAnswer(messages, signal) });
+      let reply: Reply;
+      if (local) reply = local;
+      else if (!cloud) reply = { text: await deviceAnswer(messages, signal) };
+      else {
+        reply = await request({ mode: "chat", messages }, signal);
+        if (signal.aborted) return;
+        if (reply.cloudUnavailable) {
+          // Stay on this device until New chat clears the local conversation.
+          setCloud(false);
+          const ready = await deviceReady();
+          if (signal.aborted) return;
+          setDevice(ready);
+          if (!ready) throw new Error(reply.error);
+          reply = { text: await deviceAnswer(messages, signal) };
+        }
+      }
       if (signal.aborted) return;
       setQuestion("");
       if (reply.task && isRole(role) && allowed(role, reply.task)) {
-        setHistory([...history.slice(-98), next[next.length - 1], { role: "assistant", content: "Opened in Tasks · " + tasks[reply.task].title }]);
+        setHistory([...history.slice(-98), { ...turn, localOnly: true }, { role: "assistant", content: "Opened in Tasks · " + tasks[reply.task].title, localOnly: true }]);
         await openTask(reply.task, reply.values, signal);
       } else if (reply.text) {
-        setHistory([...history.slice(-98), next[next.length - 1], { role: "assistant", content: reply.text, href: local?.href, label: local?.label }]);
+        setHistory([...history.slice(-98), turn, { role: "assistant", content: reply.text, href: local?.href, label: local?.label, localOnly: !!local }]);
         requestAnimationFrame(() => composer.current?.focus());
       } else throw new Error("I couldn’t process that. Please try again.");
     });
@@ -193,7 +210,7 @@ export function Assistant({ account, roleLabel, items, onOpen }: Props) {
 
   return <>
     <button type="button" aria-label="Open INAVAP AI" aria-haspopup="dialog" className={styles.launcher}
-      onClick={() => { onOpen(); if (!account.cloudChat) void deviceReady().then(setDevice); dialog.current?.showModal(); }}><Spark/><span>Ask AI</span></button>
+      onClick={() => { onOpen(); if (!cloud) void deviceReady().then(setDevice); dialog.current?.showModal(); }}><Spark/><span>Ask AI</span></button>
     <dialog className={styles.dialog} ref={dialog} aria-labelledby="inavap-ai-title"
       onClose={() => { resetTask(); setPanel("Chat"); }}
       onCancel={e => { if (busy && panel === "Tasks") e.preventDefault(); }}
@@ -238,7 +255,8 @@ export function Assistant({ account, roleLabel, items, onOpen }: Props) {
               {busy ? <button type="button" aria-label="Stop answering" onClick={() => pending.current?.abort()}>■</button> :
                 <button type="submit" aria-label="Send message" disabled={!question.trim()}>↑</button>}
             </div>
-            <small>{account.cloudChat ? "Chat sends your text and role to an AI provider. Use Tasks for private details. Check important answers."
+            <small>{cloud ? "Chat sends your text and role to an AI provider. Use Tasks for private details. Check important answers."
+              : account.cloudChat ? (device ? "Using on-device AI. " : "Workspace requests are available. ") + "Start a new chat to retry cloud AI."
               : device ? "General questions use your device’s AI. Check important answers." : "Workspace requests are available. General AI chat isn’t connected on this device."}</small>
           </form>
         </>}
