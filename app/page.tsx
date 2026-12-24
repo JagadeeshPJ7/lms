@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { Brand, platformName } from "./components/brand";
 
@@ -28,9 +29,11 @@ export default function Home() {
           </div>
         </div>
         <aside className="nova-preview" aria-label="Illustration of a learning journey">
-          <div className="nova-caption">WORKSPACE CONCEPT <span>✦</span></div>
+          <div className="nova-caption">WORKSPACE CONCEPT</div>
           <h2>Your learning journey</h2>
-          <div className="nova-orbit"><div aria-hidden="true">✦</div></div>
+          <div className="nova-orbit" aria-hidden="true">
+            <div><Image src="/icon.svg" width={84} height={84} alt="" unoptimized /></div>
+          </div>
           <div className="nova-mini"><span>01 / Discover</span><span>02 / Learn</span><span>03 / Grow</span></div>
           <p>Designed around your next milestone.</p>
         </aside>

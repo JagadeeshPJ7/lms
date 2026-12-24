@@ -46,7 +46,10 @@ export function WorkspaceFrame({ children, items, roleLabel, displayName, curren
   useEffect(() => { setMenu(false); setSearchOpen(false); setQuery(""); setSampleCurrent(current); }, [current]);
   return <div className="workspace-frame">
     <aside className={"workspace-sidebar" + (menu ? " is-open" : "")} aria-label="Workspace navigation">
-      <Link className="workspace-brand" href={demo ? "/demo" : "/dashboard"}><span className="workspace-mark" aria-hidden="true">✦</span><span><Brand/><small>Learning workspace</small></span></Link>
+      <Link className="workspace-brand" href={demo ? "/demo" : "/dashboard"}>
+        <Brand onDark />
+        <small>Learning workspace</small>
+      </Link>
       <span className="workspace-nav-label">Workspace</span>
       <nav aria-label="Workspace modules">{items.map(item => <Link key={item.href} href={item.href} onClick={() => {setMenu(false);if(demo)setSampleCurrent(item.href);}} className={"workspace-nav-item"+(active?.href === item.href ? " is-active" : "")} aria-current={active?.href === item.href ? "page" : undefined}><span aria-hidden="true">{item.symbol}</span>{item.label}</Link>)}</nav>
       <div className="workspace-side-bottom"><div className="workspace-role"><span className="workspace-role-dot"/><span>{roleLabel}<small>{demo ? "Fictional sample" : "Signed-in workspace"}</small></span></div>{onExit && <button className="workspace-exit" onClick={onExit}>{demo ? "Switch sample role" : "Sign out"} <span aria-hidden="true">↗</span></button>}</div>

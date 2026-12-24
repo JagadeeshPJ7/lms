@@ -1,5 +1,17 @@
+import Image from "next/image";
+
 export const platformName = "INAVAP";
 
-export function Brand() {
-  return <>{platformName.slice(0, 3)}<span>{platformName.slice(3)}</span></>;
+export function Brand({ onDark = false }: { onDark?: boolean }) {
+  return (
+    <Image
+      className="brand-logo"
+      src={onDark ? "/brand/inavap-white.svg" : "/brand/inavap-light.svg"}
+      width={162}
+      height={54}
+      alt={platformName}
+      loading="eager"
+      unoptimized
+    />
+  );
 }
