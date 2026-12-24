@@ -14,7 +14,7 @@ export const viewport: Viewport = { themeColor: "#f4f5f9" };
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
-      <body className="inavap-home"><WorkspaceRouter>{children}</WorkspaceRouter></body>
+      <body className="inavap-home"><WorkspaceRouter cloudChat={Boolean(process.env.AI_GATEWAY_MODEL?.trim())}>{children}</WorkspaceRouter></body>
     </html>
   );
 }

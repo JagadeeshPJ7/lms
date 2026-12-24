@@ -3,6 +3,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ReactNode, useEffect, useMemo, useState } from "react";
 import { Brand } from "./brand";
+import { Assistant } from "./assistant/assistant";
 import { supabase } from "../lib/supabase";
 
 export type NavItem = { label: string; href: string; symbol: string };
@@ -32,8 +33,8 @@ function roleName(role: string) {
   return ({super_admin:"Super administrator",institute_admin:"Institute administrator",admin:"Administrator",student:"Student",instructor:"Instructor",parent:"Parent",business:"Business"} as Record<string,string>)[role] || "Workspace";
 }
 
-export function WorkspaceFrame({ children, items, roleLabel, displayName, current, demo = false, onExit }: {
-  children: ReactNode; items: NavItem[]; roleLabel: string; displayName: string; current: string; demo?: boolean; onExit?: () => void;
+export function WorkspaceFrame({ children, items, roleLabel, displayName, current, demo = false, onExit, account }: {
+  children: ReactNode; items: NavItem[]; roleLabel: string; displayName: string; current: string; demo?: boolean; onExit?: () => void; account?: {id: string; role: string; cloudChat: boolean};
 }) {
   const [menu, setMenu] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -54,7 +55,10 @@ export function WorkspaceFrame({ children, items, roleLabel, displayName, curren
     <div className="workspace-main">
       <header className="workspace-topbar">
         <div className="workspace-top-left"><button className="workspace-menu" aria-label={menu ? "Close navigation" : "Open navigation"} aria-expanded={menu} onClick={() => setMenu(!menu)}><span aria-hidden="true">{menu ? "×" : "☰"}</span></button><div><span className="workspace-top-caption">{demo ? "Sample workspace" : "Dashboard"}</span><strong>{active?.label || roleLabel}</strong></div></div>
-        <div className="workspace-top-actions"><button type="button" className="workspace-icon-button" aria-label="Search workspace modules" aria-expanded={searchOpen} onClick={() => {setSearchOpen(!searchOpen);setQuery("");}}><span className="workspace-search-icon" aria-hidden="true"/></button><span className="workspace-avatar" title={displayName}>{initials}</span></div>
+        <div className="workspace-top-actions">
+          {!demo && account && <Assistant key={account.id + account.role} account={account} roleLabel={roleLabel} items={items}
+            onOpen={() => { setMenu(false); setSearchOpen(false); }} />}
+          <button type="button" className="workspace-icon-button" aria-label="Search workspace modules" aria-expanded={searchOpen} onClick={() => {setSearchOpen(!searchOpen);setQuery("");}}><span className="workspace-search-icon" aria-hidden="true"/></button><span className="workspace-avatar" title={displayName}>{initials}</span></div>
       </header>
       {searchOpen && <section className="workspace-search-panel" aria-label="Search workspace navigation"><label htmlFor="workspace-module-search">Find a module</label><input autoFocus id="workspace-module-search" value={query} placeholder="Search modules…" onChange={e=>setQuery(e.target.value)} onKeyDown={e=>{if(e.key==="Escape"){setSearchOpen(false);setQuery("");}}}/><div className="workspace-search-results">{matches.map(item=><Link key={item.href} href={item.href} onClick={()=>{setSearchOpen(false);if(demo)setSampleCurrent(item.href);}}>{item.label} <span>↗</span></Link>)}{!matches.length&&<p>No modules match.</p>}</div></section>}
       <div className="workspace-content">{children}</div>
@@ -66,10 +70,10 @@ const isWorkspace = (path: string) => ["/dashboard","/super-admin","/admin","/in
 // A client-side access gate prevents protected content from mounting until the
 // server-validated user and RLS-visible profile have been verified. The database
 // remains the authorization boundary, including after a session has been issued.
-export function WorkspaceRouter({children}:{children:ReactNode}) {
+export function WorkspaceRouter({children, cloudChat}:{children:ReactNode; cloudChat:boolean}) {
   const current = usePathname() || "/";
   const protectedPage = isWorkspace(current);
-  type Access = { path:string; kind:"loading"|"denied"|"error" } | {path:string;kind:"allowed";name:string;role:string};
+  type Access = { path:string; kind:"loading"|"denied"|"error" } | {path:string;kind:"allowed";name:string;role:string;id:string};
   const [access,setAccess] = useState<Access>({path:"",kind:"loading"});
   const [retry,setRetry] = useState(0);
   useEffect(()=>{
@@ -98,7 +102,7 @@ export function WorkspaceRouter({children}:{children:ReactNode}) {
         if(!data || data.status!=="active" || !navigation[data.role]){
           setAccess({path:current,kind:"denied"});return;
         }
-        setAccess({path:current,kind:"allowed",name:data.full_name||user.email||"INAVAP account",role:data.role});
+        setAccess({path:current,kind:"allowed",id:user.id,name:data.full_name||user.email||"INAVAP account",role:data.role});
       }catch{if(currentRequest())setAccess({path:current,kind:"error"});}
     }
     void load();
@@ -118,5 +122,5 @@ export function WorkspaceRouter({children}:{children:ReactNode}) {
   if(access.kind==="error")return <main className="container"><div className="form-card"><h2>Unable to verify access</h2><p role="alert">Your workspace is protected until we can verify your account.</p><button type="button" className="btn primary full" onClick={()=>{setAccess({path:current,kind:"loading"});setRetry(n=>n+1);}}>Try again</button><button type="button" className="btn full" onClick={exit}>Sign out</button></div></main>;
   if(access.kind!=="allowed")return null;
   const items=[overview,...(navigation[access.role]||[]),{label:"Account security",href:"/security",symbol:"◇"}];
-  return <WorkspaceFrame items={items} current={current} roleLabel={roleName(access.role)} displayName={access.name} onExit={exit}>{children}</WorkspaceFrame>;
+  return <WorkspaceFrame items={items} current={current} roleLabel={roleName(access.role)} displayName={access.name} account={{id:access.id,role:access.role,cloudChat}} onExit={exit}>{children}</WorkspaceFrame>;
 }
