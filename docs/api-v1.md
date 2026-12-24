@@ -1,6 +1,6 @@
 # INAVAP API v1
 
-INAVAP owns these application-facing REST endpoints. They are served by the existing Next.js application, backed by the existing Supabase authentication and PostgreSQL data service. No new dependencies, vendor accounts, secrets, or schema migrations are required. The course catalog, attendance and certificates use this interface with a shared client list hook, loading/error states and pagination. Other screens still use the existing direct Supabase client until migrated.
+INAVAP owns these application-facing REST endpoints. They are served by the existing Next.js application, backed by the existing Supabase authentication and PostgreSQL data service. No new dependencies, vendor accounts, secrets, or schema migrations are required. The course catalog, attendance and certificates use this interface with a shared client list hook, loading/error states and pagination. Student enrollment and assignment submission/revision, and manager assignment creation also use the API. Remaining screens still use the existing direct Supabase client until migrated.
 
 ## Contract
 

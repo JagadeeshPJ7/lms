@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { supabase } from "../../lib/supabase";
 import { Brand } from "../../components/brand";
+import { apiMutation } from "../../lib/api-mutation";
 
 type Course = { id: string; title: string; description: string | null; category: string | null; level: string | null; status: string; instructor_id: string | null; organization_id: string | null };
 type Module = { id: string; title: string; description: string | null; sort_order: number };
@@ -48,7 +49,7 @@ export default function CoursePage() {
       supabase.from("lessons").select("id,module_id,title,content,video_url,sort_order").eq("course_id", id).order("sort_order"),
       supabase.from("assignments").select("id,title,description,due_at,max_score").eq("course_id", id).order("due_at", { nullsFirst: false }),
       supabase.from("announcements").select("id,title,message,created_at").eq("course_id", id).order("created_at", { ascending: false }),
-      supabase.from("enrollments").select("id").eq("course_id", id).eq("student_id", user.id).maybeSingle(),
+      supabase.from("enrollments").select("id").eq("course_id", id).eq("student_id", user.id).eq("status","active").maybeSingle(),
       supabase.from("lesson_progress").select("lesson_id,completed").eq("student_id", user.id),
       supabase.from("certificates").select("id,certificate_number,issued_at").eq("student_id", user.id).eq("course_id", id).maybeSingle(),
     ]);
@@ -82,7 +83,7 @@ export default function CoursePage() {
   }
 
   async function enroll() {
-    await run(() => supabase.from("enrollments").insert({ student_id: userId, course_id: id }), "You are enrolled in this course.");
+    await run(() => apiMutation("enrollments","POST",{ course_id: id }), "You are enrolled in this course.");
   }
 
   async function toggleLesson(lesson: Lesson) {
@@ -130,7 +131,7 @@ export default function CoursePage() {
     const due = field(form, "due");
     const max = Number(field(form, "max") || 100);
     if (!(max > 0)) { setMessage("Maximum score must be more than zero."); return; }
-    const ok = await run(() => supabase.from("assignments").insert({
+    const ok = await run(() => apiMutation("assignments","POST",{
       course_id: id, title: field(form, "title"), description: field(form, "description") || null,
       due_at: due ? new Date(due).toISOString() : null, max_score: max,
     }), "Assignment published.");
@@ -171,7 +172,7 @@ export default function CoursePage() {
           <h1>{course.title}</h1>
           <p>{course.description}</p>
           <div className="actions">
-            {isStudent && !enrolled && course.status !== "archived" && <button className="btn primary" disabled={busy} onClick={enroll}>Enroll in course</button>}
+            {isStudent && !enrolled && course.status === "published" && <button className="btn primary" disabled={busy} onClick={enroll}>Enroll in course</button>}
             {isStudent && enrolled && <span className="tag">{done}/{total} lessons complete</span>}
             {isStudent && enrolled && complete && !certificate && <button className="btn primary" onClick={claimCertificate} disabled={busy}>{busy ? "Issuing…" : "Claim my certificate"}</button>}
             {certificate && <Link className="btn" href="/certificates">Certificate {certificate.certificate_number} →</Link>}
@@ -251,7 +252,7 @@ export default function CoursePage() {
               <p className="muted">Due {a.due_at ? new Date(a.due_at).toLocaleString() : "anytime"} · Out of {a.max_score ?? 100} points</p>
             </article>
           ))}
-          {canManage && (
+          {canManage && course.status === "published" && (
             <form className="card inline-form" onSubmit={addAssignment}>
               <h3>New assignment</h3>
               <label htmlFor="a-title">Title</label>
@@ -260,7 +261,7 @@ export default function CoursePage() {
               <textarea id="a-description" name="description" maxLength={20000} />
               <div className="split">
                 <div><label htmlFor="a-due">Due (optional)</label><input id="a-due" name="due" type="datetime-local" /></div>
-                <div><label htmlFor="a-max">Maximum score</label><input id="a-max" name="max" type="number" min={1} defaultValue={100} /></div>
+                <div><label htmlFor="a-max">Maximum score</label><input id="a-max" name="max" type="number" min={1} max={100000} defaultValue={100} /></div>
               </div>
               <div className="actions"><button className="btn primary" disabled={busy}>Publish assignment</button></div>
             </form>
