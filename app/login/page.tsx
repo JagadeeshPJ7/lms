@@ -112,6 +112,7 @@ export default function LoginPage() {
           </button>
         )}
         <Link className="btn full" href="/demo">Try a sample role</Link>
+        <nav aria-label="Legal information" className="actions"><Link href="/terms">Terms of Service</Link><Link href="/privacy">Privacy Policy</Link></nav>
       </div>
     </main>
   );
