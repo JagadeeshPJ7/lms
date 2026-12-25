@@ -10,7 +10,7 @@ export const metadata: Metadata = {
     "Courses, attendance, assignments, certificates and career opportunities for students, families, instructors and institutes in one place.",
 };
 
-export const viewport: Viewport = { themeColor: "#F7F6F3" };
+export const viewport: Viewport = { themeColor: "#F4F7FB" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

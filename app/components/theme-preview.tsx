@@ -51,7 +51,7 @@ type Palette=typeof palettes[number]["id"];
 const isPalette=(value:string|null):value is Palette => palettes.some(p=>p.id===value);
 
 export function ThemePreview(){
-  const [selected,setSelected]=useState<Palette>("navy");
+  const [selected,setSelected]=useState<Palette>("royal");
   const [open,setOpen]=useState(false);
   useEffect(()=>{
     let saved:string|null=null;

@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 const css=readFileSync(new URL("../app/globals.css",import.meta.url),"utf8");
 const entries=block=>Object.fromEntries([...block.matchAll(/^\s*(--[\w-]+):\s*(#[\da-f]{6});/gim)].map(m=>[m[1],m[2]]));
 const tokens=entries(css.match(/:root\s*\{([^}]+)\}/)[1]);
-const variants={navy:tokens,...Object.fromEntries([...css.matchAll(/html\[data-preview-theme="([^"]+)"\]\s*\{([^}]+)\}/g)].map(m=>[m[1],{...tokens,...entries(m[2])}]))};
+const variants={royal:tokens,...Object.fromEntries([...css.matchAll(/html\[data-preview-theme="([^"]+)"\]\s*\{([^}]+)\}/g)].map(m=>[m[1],{...tokens,...entries(m[2])}]))};
 function luminance(hex){
   const channels=hex.slice(1).match(/../g).map(x=>parseInt(x,16)/255).map(v=>v<=0.04045?v/12.92:((v+0.055)/1.055)**2.4);
   return channels[0]*0.2126+channels[1]*0.7152+channels[2]*0.0722;
@@ -146,7 +146,13 @@ const pairs=[
     3
   ]
 ];
-assert.deepEqual(Object.keys(variants),["navy","royal","emerald","skillarc"]);
+assert.deepEqual(Object.keys(variants),["royal","navy","emerald","skillarc"]);
+test("Royal Blue & Teal is the production default",()=>{
+  assert.equal(tokens["--primary"],"#2357AB");
+  assert.equal(tokens["--secondary"],"#90DDCC");
+  assert.equal(tokens["--sidebar"],"#122E51");
+  assert.equal(tokens["--bg"],"#F4F7FB");
+});
 for(const [name,theme] of Object.entries(variants)){
   for(const [foreground,background,minimum] of pairs){
     test(name+": "+foreground+" on "+background+" contrast",()=>{
