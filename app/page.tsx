@@ -54,6 +54,8 @@ export default function Home() {
       <footer className="container nova-footer">
         <span>© {new Date().getFullYear()} {platformName}</span>
         <span className="actions" style={{ margin: 0 }}>
+          <Link href="/terms">Terms of Service</Link>
+          <Link href="/privacy">Privacy Policy</Link>
           <Link href="/demo">Try a sample role</Link>
           <Link href="/login">Open workspace →</Link>
         </span>
